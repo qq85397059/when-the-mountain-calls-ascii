@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Mountain Calls — an ASCII roguelike</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0f1e; }
+  body { display: grid; place-items: center; }
+  #game { display: block; }
+  /* Read aloud, never shown: the latest log line for screen readers. */
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="When the Mountain Calls: a seeded ASCII roguelike. Cross nine regions, follow the true clue, let your gear gate the danger, and come back through a changed pass. Arrow keys move and bump to strike; capital B braces, F throws a ration, E eats, G flares a lantern."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
