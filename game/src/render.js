@@ -79,7 +79,8 @@ export function draw(ctx, state) {
       const ration = state.rations.find((item) => item.x === x && item.y === y);
       if (gear) { glyph = GEAR[gear.gear].glyph; color = '#7dff9a'; }
       if (ration) { glyph = '*'; color = '#ffd166'; }
-      if (!seen) { glyph = '?'; color = '#39445c'; }
+      // Beyond sight the pass is remembered, not erased: dim, never blank.
+      if (!seen) color = '#3d4a63';
       ctx.fillStyle = color;
       ctx.fillText(glyph, mapX + x * cellW + cellW / 2, mapY + y * cellH + cellH / 2);
     }
@@ -133,14 +134,17 @@ export function draw(ctx, state) {
 
   const choice = encounterChoice(state);
   if (choice) {
+    const headline = wrap(`ENCOUNTER: ${choice.headline}`, 40);
+    const options = choice.options.map((option) => wrap(option, 42));
+    const boxH = headline.length * 20 + options.reduce((sum, lines) => sum + lines.length * 18, 0) + 14;
     ctx.fillStyle = 'rgba(255,93,93,0.13)';
-    ctx.fillRect(px - 6, y - 4, pw + 12, 24 + choice.options.length * 38);
-    y = panelText(ctx, wrap(`ENCOUNTER: ${choice.headline}`, 40), px, y,
+    ctx.fillRect(px - 6, y - 4, pw + 12, boxH);
+    y = panelText(ctx, headline, px, y,
       { size: 16, bold: true, color: '#ffb3b3', leading: 20 });
-    for (const option of choice.options) {
-      y = panelText(ctx, wrap(option, 42), px + 8, y, { size: 14.5, color: '#ffe9c9', leading: 18 });
+    for (const lines of options) {
+      y = panelText(ctx, lines, px + 8, y, { size: 14.5, color: '#ffe9c9', leading: 18 });
     }
-    y += 8;
+    y += 14;
   } else {
     y = panelText(ctx, wrap(
       'No foe is pressing you. Gear gates the danger ahead: shears/thorn, rope/river, lantern/dark, crampons/ice, cloak/cold, axe/rubble.',
@@ -162,14 +166,14 @@ export function draw(ctx, state) {
 
   const end = outcome(state);
   if (end) {
-    ctx.fillStyle = 'rgba(5,8,15,0.82)';
-    ctx.fillRect(120, 210, VIEW_W - 240, 330);
+    ctx.fillStyle = 'rgba(5,8,15,0.88)';
+    ctx.fillRect(70, 225, 790, 330);
     ctx.strokeStyle = state.phase === 'won' ? '#7dff9a' : '#ff8a8a';
     ctx.lineWidth = 3;
-    ctx.strokeRect(120, 210, VIEW_W - 240, 330);
-    let ey = 246;
+    ctx.strokeRect(70, 225, 790, 330);
+    let ey = 258;
     end.forEach((line, i) => {
-      ey = panelText(ctx, wrap(line, 62), 170, ey, {
+      ey = panelText(ctx, wrap(line, 58), 115, ey, {
         size: i === 0 ? 28 : 19, bold: i === 0,
         color: i === 0 ? (state.phase === 'won' ? '#7dff9a' : '#ff8a8a') : '#e8eef7',
         leading: i === 0 ? 36 : 27,
@@ -180,6 +184,6 @@ export function draw(ctx, state) {
       `Seed ${state.seed} · nine regions · one quest · one true clue`,
       'Art: original ASCII drawn in code; no external asset pack used.',
       'Press R for a new seed.',
-    ], 170, ey + 12, { size: 15, color: '#9fd8ff', leading: 21 });
+    ], 115, ey + 12, { size: 15, color: '#9fd8ff', leading: 21 });
   }
 }
